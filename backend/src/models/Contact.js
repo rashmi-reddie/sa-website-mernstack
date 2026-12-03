@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const contactSchema = new mongoose.Schema(
@@ -20,6 +19,12 @@ const contactSchema = new mongoose.Schema(
       index: true,
     },
 
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 30,
+    },
     message: {
       type: String,
       required: true,
@@ -38,20 +43,23 @@ const contactSchema = new mongoose.Schema(
       default: null,
     },
 
+    phoneVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    phoneVerifiedAt: {
+      type: Date,
+      default: null,
+    },
     status: {
       type: String,
-      enum: [
-        "pending_verification",
-        "verified",
-        "reviewed",
-        "closed",
-      ],
+      enum: ["pending_verification", "verified", "reviewed", "closed"],
       default: "pending_verification",
       index: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export default mongoose.model("Contact", contactSchema);
-  

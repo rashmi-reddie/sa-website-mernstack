@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const emailVerificationSchema = new mongoose.Schema(
@@ -43,11 +42,12 @@ const emailVerificationSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    invalidatedAt: {
+      type: Date,
+      default: null,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-export default mongoose.model(
-  "EmailVerification",
-  emailVerificationSchema
-);
+export default mongoose.model("EmailVerification", emailVerificationSchema);

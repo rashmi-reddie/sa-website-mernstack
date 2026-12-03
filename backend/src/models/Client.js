@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const clientSchema = new mongoose.Schema(
@@ -8,7 +7,7 @@ const clientSchema = new mongoose.Schema(
       required: true,
       trim: true,
       minlength: 2,
-      maxlength: 120
+      maxlength: 120,
     },
     email: {
       type: String,
@@ -16,52 +15,52 @@ const clientSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       maxlength: 254,
-      index: true
+      index: true,
     },
     phone: {
       type: String,
       required: true,
       trim: true,
-      maxlength: 30
+      maxlength: 30,
     },
     companyName: {
       type: String,
       required: true,
       trim: true,
       minlength: 2,
-      maxlength: 160
+      maxlength: 160,
     },
     designation: {
       type: String,
       trim: true,
-      maxlength: 100
+      maxlength: 100,
     },
     country: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     industry: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     serviceInterestedIn: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     projectDescription: {
       type: String,
       required: true,
       trim: true,
       minlength: 20,
-      maxlength: 5000
+      maxlength: 5000,
     },
     website: {
       type: String,
       trim: true,
-      maxlength: 300
+      maxlength: 300,
     },
     budget: {
       type: String,
@@ -72,29 +71,34 @@ const clientSchema = new mongoose.Schema(
         "15-30 Lakhs",
         "30-50 Lakhs",
         "Above 50 Lakhs",
-        "Not decided"
+        "Not decided",
       ],
-      default: ""
+      default: "",
     },
     status: {
       type: String,
-      enum: [
-        "pending_verification",
-        "verified",
-        "contacted",
-        "qualified",
-        "converted",
-        "closed"
-      ],
+      enum: ["pending_verification", "verified", "contacted", "qualified", "converted", "closed"],
       default: "pending_verification",
-      index: true
+      index: true,
     },
-    verifiedAt: {
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerifiedAt: {
       type: Date,
-      default: null
-    }
+      default: null,
+    },
+    phoneVerified: {
+      type: Boolean,
+      default: false,
+    },
+    phoneVerifiedAt: {
+      type: Date,
+      default: null,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export default mongoose.model("Client", clientSchema);
