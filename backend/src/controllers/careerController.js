@@ -61,16 +61,17 @@ export async function createCareer(req, res, next) {
       success: true,
       message: "Career application received.",
       data: {
-        recordId: application._id,
-        verificationRequired: {
-          email: true,
-          phone: true,
-        },
-        otpDelivery: {
-          email: emailSent,
-          phone: phoneSent,
-        },
-      },
+  recordId: application._id,
+  purpose: "careers",
+  verificationRequired: {
+    email: true,
+    phone: true,
+  },
+  otpDelivery: {
+    email: emailSent,
+    phone: phoneSent,
+  },
+},
     });
   } catch (error) {
     // If database creation failed, remove the uploaded file

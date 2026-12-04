@@ -33,14 +33,17 @@ export async function createContact(req, res, next) {
       success: true,
       message: "Contact enquiry received. Please verify your email and phone.",
       data: {
-        recordId: contact._id,
-        email,
-        phone,
-        verificationRequired: {
-          email: true,
-          phone: true,
-        },
-      },
+  recordId: contact._id,
+  purpose: "contact",
+  verificationRequired: {
+    email: true,
+    phone: true,
+  },
+  otpDelivery: {
+    email: emailSent,
+    phone: phoneSent,
+  },
+},
     });
   } catch (error) {
     // Remove the incomplete contact record if sending fails

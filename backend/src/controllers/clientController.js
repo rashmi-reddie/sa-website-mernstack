@@ -51,16 +51,17 @@ export async function createClient(req, res, next) {
       success: true,
       message: "Client enquiry received.",
       data: {
-        recordId: client._id,
-        verificationRequired: {
-          email: true,
-          phone: true,
-        },
-        otpDelivery: {
-          email: emailResult.status === "fulfilled",
-          phone: phoneResult.status === "fulfilled",
-        },
-      },
+  recordId: client._id,
+  purpose: "client",
+  verificationRequired: {
+    email: true,
+    phone: true,
+  },
+  otpDelivery: {
+    email: emailSent,
+    phone: phoneSent,
+  },
+},
     });
   } catch (error) {
     next(error);

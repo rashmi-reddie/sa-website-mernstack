@@ -81,10 +81,18 @@ export async function createAndSendEmailOtp({ email, purpose, recordId }) {
   };
 }
 
+
 // Verify the submitted email OTP.
-export async function verifyEmailOtp({ email, purpose, recordId, otp }) {
+export async function verifyEmailOtp({
+  email,
+  purpose,
+  recordId,
+  otp,
+  session,
+}) {
   const normalizedEmail = email.toLowerCase().trim();
 
+  // Find the active OTP within the current transaction.
   const verification = await EmailVerification.findOne({
     email: normalizedEmail,
     purpose,
@@ -92,7 +100,9 @@ export async function verifyEmailOtp({ email, purpose, recordId, otp }) {
     consumedAt: null,
     invalidatedAt: null,
     expiresAt: { $gt: new Date() },
-  }).sort({ createdAt: -1 });
+  })
+    .sort({ createdAt: -1 })
+    .session(session);
 
   if (!verification) {
     throw new Error("OTP expired or not found. Request a new code.");
@@ -102,6 +112,7 @@ export async function verifyEmailOtp({ email, purpose, recordId, otp }) {
     throw new Error("Maximum verification attempts reached.");
   }
 
+  // Increment the attempt counter.
   verification.attempts += 1;
 
   const submittedOtp = String(otp);
@@ -114,16 +125,26 @@ export async function verifyEmailOtp({ email, purpose, recordId, otp }) {
       Buffer.from(hashOtp(submittedOtp), "hex"),
     );
 
+  // Save incorrect attempts instead of throwing inside the transaction.
   if (!valid) {
-    await verification.save();
-    throw new Error("Incorrect verification code.");
+    await verification.save({ session });
+
+    return {
+      verified: false,
+      message: "Incorrect verification code.",
+    };
   }
 
+  // Consume the OTP after successful verification.
   verification.consumedAt = new Date();
-  await verification.save();
+
+  await verification.save({ session });
 
   return {
     verified: true,
     message: "Email successfully verified.",
   };
 }
+
+
+
