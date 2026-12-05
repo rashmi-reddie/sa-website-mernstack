@@ -1,15 +1,14 @@
+
 import Contact from "../models/Contact.js";
 import { createAndSendEmailOtp } from "../services/emailVerification.js";
 import { sendPhoneOtp } from "../services/phoneOtpService.js";
 
 export async function createContact(req, res, next) {
-  let contact;
-
   try {
     const { firstName, email, phone, message } = req.validatedBody;
 
-    // Save contact enquiry as pending verification
-    contact = await Contact.create({
+    // 1. Save the contact enquiry first.
+    const contact = await Contact.create({
       firstName,
       email,
       phone,
@@ -19,38 +18,39 @@ export async function createContact(req, res, next) {
       status: "pending_verification",
     });
 
-    // Send email OTP
-    await createAndSendEmailOtp({
-      email,
-      purpose: "contact",
-      recordId: contact._id,
-    });
+    // 2. Attempt both OTP deliveries independently.
+    const [emailResult, phoneResult] = await Promise.allSettled([
+      createAndSendEmailOtp({
+        email,
+        purpose: "contact",
+        recordId: contact._id,
+      }),
+      sendPhoneOtp(phone),
+    ]);
 
-    // Send phone OTP
-    await sendPhoneOtp(phone);
+    // 3. Determine whether each delivery succeeded.
+    const emailSent = emailResult.status === "fulfilled";
+    const phoneSent = phoneResult.status === "fulfilled";
 
+    // 4. Return the submission ID and delivery results.
     return res.status(201).json({
       success: true,
-      message: "Contact enquiry received. Please verify your email and phone.",
+      message: "Contact enquiry received.",
       data: {
-  recordId: contact._id,
-  purpose: "contact",
-  verificationRequired: {
-    email: true,
-    phone: true,
-  },
-  otpDelivery: {
-    email: emailSent,
-    phone: phoneSent,
-  },
-},
+        recordId: contact._id,
+        purpose: "contact",
+        verificationRequired: {
+          email: true,
+          phone: true,
+        },
+        otpDelivery: {
+          email: emailSent,
+          phone: phoneSent,
+        },
+      },
     });
   } catch (error) {
-    // Remove the incomplete contact record if sending fails
-    if (contact) {
-      await Contact.deleteOne({ _id: contact._id }).catch(() => {});
-    }
-
     next(error);
   }
 }
+

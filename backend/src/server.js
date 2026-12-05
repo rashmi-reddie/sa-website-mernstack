@@ -8,6 +8,12 @@ import rateLimit from "express-rate-limit";
 
 import connectDB from "./config/db.js";
 
+// Import route files
+import contactRoutes from "./routes/contactRoutes.js";
+import careerRoutes from "./routes/careerRoutes.js";
+import clientRoutes from "./routes/clientRoutes.js";
+import verificationRoutes from "./routes/verificationRoutes.js";
+
 const app = express();
 
 const PORT = process.env.PORT || 5000;
@@ -25,7 +31,8 @@ const allowedOrigins = (
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow requests without an Origin header, such as local health checks.
+      // Allow requests without an Origin header,
+      // such as local health checks.
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
@@ -49,6 +56,12 @@ app.use(
     legacyHeaders: false,
   })
 );
+
+// Mount API routes
+app.use("/api/contact", contactRoutes);
+app.use("/api/careers", careerRoutes);
+app.use("/api/clients", clientRoutes);
+app.use("/api/verification", verificationRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {

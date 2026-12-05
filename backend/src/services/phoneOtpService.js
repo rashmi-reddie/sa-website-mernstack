@@ -60,6 +60,22 @@ export async function sendPhoneOtp(phone) {
   });
 }
 
+
+export async function resendPhoneOtp(phone) {
+  const { authKey } = getConfig();
+  const mobile = normalizePhone(phone);
+
+  const params = new URLSearchParams({
+    authkey: authKey,
+    retrytype: "text",
+    mobile,
+  });
+
+  return msg91Request(`${MSG91_BASE_URL}/retry?${params}`, {
+    method: "GET",
+  });
+}
+
 export async function verifyPhoneOtp(phone, otp) {
   getConfig();
 
